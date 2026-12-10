@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的筆記本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: soft, cosy, healing; a desk diary you want to open
+   IDEA: a pastel stationery notebook with sticker tabs and a little cat
+   PICTURE: the rounded paper card with dotted pink rules and pastel highlighter keywords
+   COLOUR and TYPE: peach-pink ground, rose accent, mint support, butter-yellow highlighter; Huninn rounded type
+   LAYOUT: tab list left, paper card centre, keyword card slides in from the right (bottom sheet on phones) */
+:root{color-scheme:light dark;--bg:light-dark(#fff4ef,#1d1a22);--paper:light-dark(#fff,#272230);--side:light-dark(#ffe6e0,#231f2b);--ink:light-dark(#4b3f4c,#f1e8ee);--mute:light-dark(#9b8794,#ab9fad);--line:light-dark(#f4d9d2,#3b3445);--rule:light-dark(#fbe1dc,#352f3f);--hl:light-dark(#fff0a0,#5f5230);--hl2:light-dark(#ffe06b,#7a6a38);--acc:light-dark(#e8708b,#ff9fb4);--accInk:light-dark(#fff,#2a1820);--mint:light-dark(#d4f0e4,#2c463d);--mintInk:light-dark(#3d7a63,#a8e3cb);--danger:light-dark(#cf5452,#ff8f8a);--card:light-dark(#fff,#2a2533);--shadow:light-dark(rgba(232,112,139,.14),rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Huninn","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{min-height:40px;padding:0 16px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:var(--acc);transform:translateY(-1px)}
+.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);box-shadow:0 4px 12px var(--shadow)}
+.btn.dz{color:var(--danger)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kw{font:inherit;line-height:inherit;border:0;padding:0 5px;margin:0 1px;border-radius:7px;background:var(--hl);box-shadow:inset 0 -2px 0 var(--hl2);color:inherit;cursor:pointer;transition:background .15s}
+.kw:hover{background:var(--hl2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh;position:sticky;top:0}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 18px 12px;font-size:22px;line-height:1.2}
+.brand svg{flex:none}
+.search{margin:4px 14px 10px;padding:9px 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);font-size:16px;width:calc(100% - 28px)}
+.search:focus{outline:none;border-color:var(--acc)}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 4px;font-size:14px;color:var(--mute)}
+.sec button{border:0;background:var(--paper);color:var(--acc);font-size:14px;min-height:32px;padding:0 12px;border-radius:999px}
+.list{list-style:none;margin:0;padding:2px 10px;overflow-y:auto}
+.tabs{flex:1 1 auto;min-height:120px}
+.kws{flex:0 1 auto;max-height:36vh;border-top:1.5px dashed var(--line);margin-top:8px;padding-bottom:8px}
+.list li{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:3px 0;border-radius:14px;cursor:pointer;font-size:15px;transition:background .15s}
+.list li:hover{background:light-dark(#ffd9d1,#2d2836)}
+.list li.on{background:var(--paper);box-shadow:0 4px 14px var(--shadow)}
+.list li .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li .n{font-size:12px;color:var(--mintInk);background:var(--mint);border-radius:999px;padding:0 8px}
+.list li .n:empty{display:none}
+.list li.drag{opacity:.4}
+.list li .dot{width:12px;height:12px;border-radius:50%;background:var(--c,var(--hl2));flex:none}
+.list li .tag{width:10px;height:18px;border-radius:4px;background:var(--c);flex:none}
+.empty{padding:8px 12px;font-size:14px;color:var(--mute)}
+.foot{border-top:1.5px dashed var(--line);padding:10px 14px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.foot .btn{min-height:34px;font-size:14px}
+.menu{display:none}
+</style>
+<div class="app">
+<aside id="side">
+  <div class="brand"><svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true"><path d="M7 14 6 3l9 6M33 14l1-11-9 6" fill="#ffc7b8" stroke="#4b3f4c" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="20" cy="21" rx="15" ry="12.5" fill="#fff" stroke="#4b3f4c" stroke-width="1.6"/><circle cx="14" cy="20" r="1.8" fill="#4b3f4c"/><circle cx="26" cy="20" r="1.8" fill="#4b3f4c"/><path d="M18 24q2 2 4 0" fill="none" stroke="#4b3f4c" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="10.5" cy="24.5" rx="2.6" ry="1.6" fill="#ffb3c1"/><ellipse cx="29.5" cy="24.5" rx="2.6" ry="1.6" fill="#ffb3c1"/></svg>我的筆記本</div>
+  <input id="q" class="search" type="search" placeholder="搜尋筆記…" aria-label="搜尋筆記">
+  <div class="sec"><span>分頁</span><button id="addTab">＋ 新分頁</button></div>
+  <ul id="tabs" class="list tabs"></ul>
+  <div class="sec"><span>關鍵字</span><button id="addKw">＋ 新關鍵字</button></div>
+  <ul id="kws" class="list kws"></ul>
+  <div class="foot"><span id="store" style="flex:1">載入中…</span><button class="btn" id="backup">備份</button></div>
+</aside>
+<style>
+main{padding:clamp(18px,3vw,40px) max(4vw,16px) 80px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:820px;margin:0 auto}
+.title{flex:1 1 260px;border:0;background:none;font:clamp(26px,3.4vw,34px)/1.25 "Huninn","Noto Sans TC",sans-serif;padding:6px 0;border-bottom:2px dashed transparent}
+.title:focus{outline:none;border-bottom-color:var(--line)}
+.seg{display:inline-flex;padding:4px;background:var(--side);border-radius:999px;gap:2px}
+.seg button{border:0;background:none;min-height:36px;padding:0 16px;border-radius:999px;color:var(--mute)}
+.seg button.on{background:var(--paper);color:var(--acc);box-shadow:0 2px 8px var(--shadow)}
+.meta{max-width:820px;margin:8px auto 16px;font-size:13px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meta span:not(:empty){background:var(--mint);color:var(--mintInk);border-radius:999px;padding:1px 12px}
+.paper{position:relative;max-width:820px;margin:0 auto;background:var(--paper);border-radius:24px;padding:28px clamp(18px,4vw,40px) 36px;box-shadow:0 10px 34px var(--shadow);border:1.5px solid var(--line)}
+.paper::after{content:"";position:absolute;top:-10px;left:50%;width:90px;height:22px;margin-left:-45px;background:light-dark(rgba(212,240,228,.85),rgba(60,100,86,.7));border-radius:4px;transform:rotate(-2deg)}
+.page,#ed{display:block;width:100%;font-size:17px;line-height:34px;min-height:60vh;padding:0 2px;background-image:radial-gradient(circle,var(--rule) 1.3px,transparent 1.6px);background-size:10px 34px;background-position:0 32px;background-attachment:local;white-space:pre-wrap;overflow-wrap:anywhere}
+#ed{border:0;resize:none;outline:none;background-color:transparent;overflow:hidden}
+.page a{color:var(--acc)}
+.paper.editing{border:2px dashed var(--acc);background:light-dark(#fffdf6,#2b2636)}
+.paper.editing::before{content:"編輯中・輸入或貼上內容，按「閱讀」就能看到關鍵字標記";display:inline-block;font-size:13px;color:var(--accInk);background:var(--acc);border-radius:999px;padding:2px 12px;margin-bottom:12px}
+.hint{color:var(--mute)}
+.hint svg{display:block;margin:10px 0}
+.mtb{display:none}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:20;transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.25)}
+ aside.open{transform:none}
+ .mtb{display:flex;align-items:center;gap:10px;margin:-6px 0 12px}
+ .mtb .btn{display:inline-flex;align-items:center;gap:8px}
+}
+</style>
+<main>
+  <div class="mtb"><button class="btn" id="openSide" aria-label="開啟分頁列表"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>分頁與關鍵字</button></div>
+  <div class="bar">
+    <input id="title" class="title" placeholder="未命名分頁" aria-label="分頁標題">
+    <div class="seg" role="group" aria-label="模式"><button id="mRead">閱讀</button><button id="mEdit">編輯</button></div>
+    <button class="btn" id="mkKw" title="把選取的文字設為關鍵字">設為關鍵字</button>
+    <button class="btn dz" id="delTab">刪除</button>
+  </div>
+  <div class="meta"><span id="when"></span><span id="status"></span></div>
+  <div class="paper">
+    <div id="page" class="page" tabindex="0"></div>
+    <textarea id="ed" placeholder="在這裡輸入或貼上內容…" hidden></textarea>
+  </div>
+</main>
+</div>
+
+<style>
+.panel{position:fixed;top:12px;right:12px;bottom:12px;width:min(400px,calc(100vw - 24px));background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:0 16px 50px var(--shadow);transform:translateX(110%);transition:transform .25s cubic-bezier(.3,1.3,.5,1);z-index:30;display:flex;flex-direction:column;overflow:hidden}
+.panel.open{transform:none}
+.ph{display:flex;align-items:flex-start;gap:10px;padding:22px 20px 12px;background:var(--side)}
+.ph h2{flex:1;margin:0;font:24px/1.3 "Huninn","Noto Sans TC",sans-serif}
+.ph h2 span{background:var(--hl);border-radius:8px;padding:0 6px;box-shadow:inset 0 -3px 0 var(--hl2)}
+.pb{padding-top:16px!important}
+.x{border:0;background:none;font-size:26px;line-height:1;width:40px;height:40px;color:var(--mute)}
+.pb{padding:0 20px 20px;overflow-y:auto;flex:1}
+.al{font-size:13px;color:var(--mute);margin:0 0 12px}
+.pc{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.8;margin-bottom:16px}
+.pc a{color:var(--acc)}
+.lk{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.lk .btn{text-align:left;min-height:44px;overflow-wrap:anywhere}
+.bk h3{font-size:13px;color:var(--mute);font-weight:500;margin:10px 0 6px}
+.bk button{display:block;width:100%;text-align:left;border:0;background:var(--bg);border-radius:12px;margin:6px 0;padding:10px 14px;min-height:44px}
+.bk button:hover{background:var(--side)}
+.pf{padding:12px 20px;border-top:1.5px dashed var(--line);display:flex;gap:8px}
+@media(max-width:600px){.panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:72vh;transform:translateY(110%)}}
+.modal{position:fixed;inset:0;background:light-dark(rgba(90,60,70,.35),rgba(0,0,0,.55));display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.open{display:flex}
+.box{background:var(--card);border-radius:24px;width:min(520px,100%);max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px var(--shadow);border:1.5px solid var(--line)}
+.box h2{margin:0 0 14px;font:22px/1.3 "Huninn","Noto Sans TC",sans-serif}
+.box label{display:block;font-size:14px;margin:12px 0 5px}
+.box label small{color:var(--mute)}
+.box input,.box textarea,.box select{width:100%;font-size:16px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
+.box input:focus,.box textarea:focus,.box select:focus{outline:none;border-color:var(--acc)}
+.box textarea{min-height:130px;resize:vertical;line-height:1.6}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.row .sp{flex:1}
+.err{color:var(--danger);font-size:14px;min-height:20px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 10px 8px 20px;border-radius:999px;box-shadow:0 8px 24px var(--shadow);display:none;gap:12px;align-items:center;z-index:50;font-size:15px}
+.toast.open{display:flex}
+.toast button{background:none;border:0;color:var(--hl);font-weight:700;min-height:36px}
+</style>
+<div id="panel" class="panel" role="dialog" aria-label="關鍵字內容">
+  <div class="ph"><h2><span id="pName"></span></h2><button class="x" id="pClose" aria-label="關閉">×</button></div>
+  <div class="pb" id="pBody"></div>
+  <div class="pf"><button class="btn" id="pEdit">編輯這個關鍵字</button></div>
+</div>
+<div id="kwModal" class="modal"><div class="box" role="dialog" aria-labelledby="kwH">
+  <h2 id="kwH">新關鍵字</h2>
+  <label for="kName">關鍵字</label><input id="kName" placeholder="例如：專案A">
+  <label for="kAlias">別名 <small>用逗號分隔，這些詞也會被標成同一個關鍵字</small></label><input id="kAlias" placeholder="例如：Project A, PA">
+  <label for="kNote">相關內容 <small>點擊關鍵字時顯示，可貼上文字或網址</small></label><textarea id="kNote"></textarea>
+  <label for="kTab">連結到分頁 <small>選填</small></label><select id="kTab"></select>
+  <label for="kUrl">外部連結 <small>選填，https:// 開頭</small></label><input id="kUrl" type="url" placeholder="https://">
+  <div class="err" id="kErr"></div>
+  <div class="row"><button class="btn dz" id="kDel">刪除</button><span class="sp"></span><button class="btn" id="kCancel">取消</button><button class="btn pri" id="kSave">儲存</button></div>
+</div></div>
+<div id="cfModal" class="modal"><div class="box" role="alertdialog" aria-labelledby="cfH">
+  <h2 id="cfH"></h2><p id="cfP" style="margin:0"></p>
+  <div class="row"><button class="btn" id="cfNo">取消</button><button class="btn pri" id="cfYes">確定</button></div>
+</div></div>
+<div id="bkModal" class="modal"><div class="box" role="dialog" aria-labelledby="bkH">
+  <h2 id="bkH">備份與還原</h2>
+  <p style="margin:0;font-size:15px">複製下方內容另存起來即是完整備份。要還原時，把備份內容貼回這裡並按「匯入」，會取代目前全部筆記。</p>
+  <label for="bkTxt">備份內容</label><textarea id="bkTxt" style="min-height:180px;font-size:13px;font-family:ui-monospace,monospace"></textarea>
+  <div class="err" id="bkErr"></div>
+  <div class="row"><button class="btn" id="bkImport">匯入（取代）</button><span class="sp"></span><button class="btn" id="bkClose">關閉</button><button class="btn pri" id="bkCopy">複製</button></div>
+</div></div>
+<div id="toast" class="toast"><span id="tMsg"></span><button id="tUndo">復原</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=v=>JSON.parse(JSON.stringify(v));
+let S={order:[],tabs:{},keywords:[],active:null};
+let mode='read',backend=null,filter='',termMap={},kwRe=null,openKwId=null,editKwId=null;
+
+/* ---------- storage ---------- */
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem('nb:'+k))}catch(e){return null}};
+const local={name:'local',
+  async load(){const meta=lsGet('meta');if(!meta)return null;const tabs={};for(const id of meta.order||[]){const t=lsGet('t_'+id);if(t)tabs[id]=t}return{meta,tabs}},
+  async put(k,v){localStorage.setItem('nb:'+k,JSON.stringify(v))},
+  async del(k){try{localStorage.removeItem('nb:'+k)}catch(e){}}};
+const dbBackend=col=>({name:'db',
+  async load(){const snap=await col.get();if(snap.empty)return null;let meta=null;const tabs={};
+    for(const d of snap.docs){const v=clone(d.data());if(d.id==='meta')meta=v;else if(d.id.startsWith('t_'))tabs[d.id.slice(2)]=v}
+    meta=meta||{order:[],keywords:[]};for(const id of Object.keys(tabs))if(!meta.order.includes(id))meta.order.push(id);return{meta,tabs}},
+  put:(k,v)=>col.doc(k).set(v),del:k=>col.doc(k).delete()});
+const timers={},busy={},again={};
+function setStatus(t){$('#status').textContent=t}
+function schedule(key,get,ms=700){clearTimeout(timers[key]);timers[key]=setTimeout(()=>{delete timers[key];flush(key,get)},ms);setStatus('儲存中…')}
+async function flush(key,get){
+  if(busy[key]){again[key]=get;return}
+  busy[key]=true;
+  try{await backend.put(key,clone(get()));setStatus('已儲存')}
+  catch(e){setStatus(e&&e.code==='quota_exceeded'?'空間已滿，請刪除部分內容':'儲存失敗，稍後會再試');schedule(key,get,4000)}
+  busy[key]=false;
+  if(again[key]){const g=again[key];again[key]=null;flush(key,g)}
+}
+function flushAll(){for(const k of Object.keys(timers)){clearTimeout(timers[k]);delete timers[k];flush(k,k==='meta'?metaData:()=>S.tabs[k.slice(2)]||{})}}
+const metaData=()=>({order:S.order,keywords:S.keywords,active:S.active});
+const saveMeta=()=>schedule('meta',metaData);
+const saveTab=id=>schedule('t_'+id,()=>S.tabs[id]);
+
+/* ---------- keywords ---------- */
+function rebuild(){
+  termMap={};const terms=[];
+  for(const k of S.keywords){for(const t of [k.name,...String(k.alias||'').split(/[,，、]/)]){const w=t.trim();if(w&&!termMap[w.toLowerCase()]){termMap[w.toLowerCase()]=k;terms.push(w)}}}
+  terms.sort((a,b)=>b.length-a.length);
+  kwRe=new RegExp('(https?:\\/\\/[^\\s<>"\'）)】」]+)'+(terms.length?'|('+terms.map(rx).join('|')+')':''),'gi');
+}
+function rich(text,skip){
+  let out='',i=0,m;kwRe.lastIndex=0;
+  while((m=kwRe.exec(text))){
+    out+=esc(text.slice(i,m.index));i=m.index+m[0].length;
+    if(m[1]){out+=m[1].startsWith('https://')?`<a href="${esc(m[1])}" target="_blank" rel="noopener">${esc(m[1])}</a>`:esc(m[1])}
+    else{const k=termMap[m[0].toLowerCase()];out+=k&&k.id!==skip?`<button class="kw" data-k="${esc(k.id)}">${esc(m[0])}</button>`:esc(m[0])}
+  }
+  return out+esc(text.slice(i));
+}
+const kwTerms=k=>[k.name,...String(k.alias||'').split(/[,，、]/)].map(s=>s.trim().toLowerCase()).filter(Boolean);
+const mentions=k=>{const ts=kwTerms(k);return S.order.filter(id=>{const c=(S.tabs[id].content||'').toLowerCase();return ts.some(t=>c.includes(t))})};
+
+/* ---------- render ---------- */
+const TAGC=['#ffb3c1','#a8e0c8','#ffd98a','#b9c8ff','#e3b8f0','#ffc9a3'];
+const DOODLE='<svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><path d="M20 62h80" stroke="#f4cfc6" stroke-width="3" stroke-linecap="round"/><path d="M44 62c-2-10 0-16 16-16s18 6 16 16z" fill="#ffd2c6"/><path d="M60 46c0-12 2-20 10-28M60 46c-2-10-8-16-16-18" fill="none" stroke="#7cc4a6" stroke-width="3" stroke-linecap="round"/><ellipse cx="73" cy="16" rx="8" ry="5" fill="#a8e0c8" transform="rotate(-30 73 16)"/><ellipse cx="41" cy="27" rx="8" ry="5" fill="#a8e0c8" transform="rotate(20 41 27)"/><circle cx="96" cy="18" r="3" fill="#ffd98a"/><circle cx="24" cy="30" r="2.5" fill="#ffb3c1"/></svg>';
+function renderTabs(){
+  const q=filter.toLowerCase();
+  const ids=S.order.filter(id=>{const t=S.tabs[id];return !q||(t.title||'').toLowerCase().includes(q)||(t.content||'').toLowerCase().includes(q)});
+  $('#tabs').innerHTML=ids.length?ids.map(id=>`<li draggable="${!q}" data-id="${esc(id)}" class="${id===S.active?'on':''}"><span class="tag" style="--c:${TAGC[S.order.indexOf(id)%TAGC.length]}"></span><span class="t">${esc(S.tabs[id].title||'未命名分頁')}</span></li>`).join(''):`<li class="empty">${q?'找不到符合的筆記':'還沒有分頁'}</li>`;
+}
+function renderKws(){
+  const ks=[...S.keywords].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));
+  $('#kws').innerHTML=ks.length?ks.map(k=>`<li data-k="${esc(k.id)}"><span class="dot"></span><span class="t">${esc(k.name)}</span><span class="n">${mentions(k).length||''}</span></li>`).join(''):'<li class="empty">選取筆記中的文字，按「設為關鍵字」</li>';
+}
+function fmt(ts){if(!ts)return'';const d=new Date(ts);return '最後編輯 '+d.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+function autosize(){const e=$('#ed');e.style.height='auto';e.style.height=Math.max(e.scrollHeight,window.innerHeight*.62)+'px'}
+function renderNote(){
+  const t=S.tabs[S.active];
+  if(!t)return;
+  $('#title').value=t.title||'';$('#when').textContent=fmt(t.updated);
+  $('#mRead').classList.toggle('on',mode==='read');$('#mEdit').classList.toggle('on',mode==='edit');
+  const ed=$('#ed'),pg=$('#page');
+  $('.paper').classList.toggle('editing',mode==='edit');  if(mode==='edit'){if(ed.value!==t.content)ed.value=t.content||'';ed.hidden=false;pg.hidden=true;autosize()}
+  else{ed.hidden=true;pg.hidden=false;pg.innerHTML=t.content?rich(t.content):'<span class="hint">'+DOODLE+'這頁還是空白的，慢慢來就好。\n按「編輯」（或雙擊這裡）開始輸入或貼上。</span>'}
+}
+function renderAll(){rebuild();renderTabs();renderKws();renderNote()}
+
+/* ---------- tabs ---------- */
+function selectTab(id,m){S.active=id;mode=m||((S.tabs[id].content||'').trim()?'read':'edit');renderTabs();renderNote();saveMeta();$('#side').classList.remove('open')}
+function addTab(){const id=nid();S.tabs[id]={title:'',content:'',updated:Date.now()};S.order.push(id);saveTab(id);selectTab(id,'edit');$('#title').focus()}
+let undo=null,toastT;
+function toast(msg,fn){$('#tMsg').textContent=msg;undo=fn;$('#tUndo').hidden=!fn;$('#toast').classList.add('open');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('open'),7000)}
+function confirmBox(h,p){return new Promise(r=>{$('#cfH').textContent=h;$('#cfP').textContent=p;$('#cfModal').classList.add('open');$('#cfYes').focus();
+  const done=v=>{$('#cfModal').classList.remove('open');$('#cfYes').onclick=$('#cfNo').onclick=null;r(v)};$('#cfYes').onclick=()=>done(true);$('#cfNo').onclick=()=>done(false)})}
+async function delTab(){
+  const id=S.active,t=S.tabs[id];if(!t)return;
+  if(!await confirmBox('刪除這個分頁？',`「${t.title||'未命名分頁'}」會被刪除，刪除後幾秒內可以復原。`))return;
+  const idx=S.order.indexOf(id),copy=clone(t);
+  clearTimeout(timers['t_'+id]);delete timers['t_'+id];
+  S.order.splice(idx,1);delete S.tabs[id];backend.del('t_'+id);
+  if(!S.order.length)addTab();else selectTab(S.order[Math.max(0,idx-1)]);
+  renderKws();saveMeta();
+  toast('已刪除分頁',()=>{S.tabs[id]=copy;S.order.splice(idx,0,id);saveTab(id);selectTab(id);renderKws()});
+}
+
+/* ---------- keyword panel & editor ---------- */
+function openKw(id){
+  const k=S.keywords.find(x=>x.id===id);if(!k)return;openKwId=id;
+  $('#pName').textContent=k.name;
+  const al=String(k.alias||'').trim(),tab=k.tab&&S.tabs[k.tab],url=String(k.url||'').trim(),ms=mentions(k);
+  let h=al?`<p class="al">別名：${esc(al)}</p>`:'';
+  h+=k.note?`<div class="pc">${rich(k.note,k.id)}</div>`:'<p class="hint">還沒有設定相關內容。</p>';
+  if(tab||url){h+='<div class="lk">';if(tab)h+=`<button class="btn" data-go="${esc(k.tab)}">前往分頁「${esc(tab.title||'未命名分頁')}」</button>`;
+    if(url)h+=url.startsWith('https://')?`<a class="btn" style="display:flex;align-items:center;text-decoration:none;color:var(--acc)" href="${esc(url)}" target="_blank" rel="noopener">開啟連結 ${esc(url)}</a>`:`<p class="al">連結：${esc(url)}</p>`;h+='</div>'}
+  h+=`<div class="bk"><h3>出現在 ${ms.length} 個分頁</h3>${ms.map(i=>`<button data-go="${esc(i)}">${esc(S.tabs[i].title||'未命名分頁')}</button>`).join('')}</div>`;
+  $('#pBody').innerHTML=h;$('#panel').classList.add('open');$('#pClose').focus();
+}
+const closePanel=()=>{$('#panel').classList.remove('open');openKwId=null};
+function editKw(id,prefill){
+  const k=id?S.keywords.find(x=>x.id===id):null;editKwId=k?k.id:null;
+  $('#kwH').textContent=k?'編輯關鍵字':'新關鍵字';$('#kDel').hidden=!k;
+  $('#kName').value=k?k.name:(prefill||'');$('#kAlias').value=k?.alias||'';$('#kNote').value=k?.note||'';$('#kUrl').value=k?.url||'';
+  $('#kTab').innerHTML='<option value="">（不連結）</option>'+S.order.map(i=>`<option value="${esc(i)}">${esc(S.tabs[i].title||'未命名分頁')}</option>`).join('');
+  $('#kTab').value=k?.tab&&S.tabs[k.tab]?k.tab:'';$('#kErr').textContent='';
+  $('#kwModal').classList.add('open');(prefill&&!k?$('#kNote'):$('#kName')).focus();
+}
+function saveKw(){
+  const name=$('#kName').value.trim();
+  if(!name){$('#kErr').textContent='請輸入關鍵字';return}
+  const clash=S.keywords.find(x=>x.id!==editKwId&&kwTerms(x).includes(name.toLowerCase()));
+  if(clash){$('#kErr').textContent=`「${name}」已經是關鍵字「${clash.name}」的名稱或別名`;return}
+  const v={name,alias:$('#kAlias').value.trim(),note:$('#kNote').value,tab:$('#kTab').value,url:$('#kUrl').value.trim()};
+  let id=editKwId;
+  if(id)Object.assign(S.keywords.find(x=>x.id===id),v);else{id=nid();S.keywords.push({id,...v})}
+  $('#kwModal').classList.remove('open');saveMeta();renderAll();
+  if(openKwId===id||!editKwId)openKw(id);
+}
+async function delKw(){
+  const k=S.keywords.find(x=>x.id===editKwId);if(!k)return;
+  $('#kwModal').classList.remove('open');
+  if(!await confirmBox('刪除關鍵字？',`「${k.name}」的設定會被移除，筆記內文不會改變。`))return;
+  const idx=S.keywords.indexOf(k);S.keywords.splice(idx,1);closePanel();saveMeta();renderAll();
+  toast('已刪除關鍵字',()=>{S.keywords.splice(idx,0,k);saveMeta();renderAll()});
+}
+function selectedText(){
+  if(mode==='edit'){const e=$('#ed');return e.value.slice(e.selectionStart,e.selectionEnd)}
+  return String(window.getSelection()||'');
+}
+
+/* ---------- events ---------- */
+$('#addTab').onclick=addTab;
+$('#addKw').onclick=()=>editKw(null,'');
+$('#mkKw').onclick=()=>{const s=selectedText().trim().slice(0,60);const ex=s&&termMap[s.toLowerCase()];ex?openKw(ex.id):editKw(null,s)};
+$('#delTab').onclick=delTab;
+$('#mRead').onclick=()=>{mode='read';renderNote()};
+$('#mEdit').onclick=()=>{mode='edit';renderNote();$('#ed').focus()};
+$('#page').ondblclick=e=>{if(!e.target.closest('.kw,a')){mode='edit';renderNote();$('#ed').focus()}};
+$('#title').oninput=e=>{const t=S.tabs[S.active];t.title=e.target.value;t.updated=Date.now();saveTab(S.active);renderTabs()};
+$('#ed').oninput=e=>{const t=S.tabs[S.active];t.content=e.target.value;t.updated=Date.now();$('#when').textContent=fmt(t.updated);autosize();saveTab(S.active)};
+$('#ed').onblur=()=>{renderKws()};
+$('#q').oninput=e=>{filter=e.target.value.trim();renderTabs()};
+$('#tabs').onclick=e=>{const li=e.target.closest('li[data-id]');if(li)selectTab(li.dataset.id)};
+$('#kws').onclick=e=>{const li=e.target.closest('li[data-k]');if(li){openKw(li.dataset.k);$('#side').classList.remove('open')}};
+document.addEventListener('click',e=>{
+  const kw=e.target.closest('.kw');if(kw){e.preventDefault();openKw(kw.dataset.k);return}
+  const go=e.target.closest('[data-go]');if(go&&S.tabs[go.dataset.go]){closePanel();selectTab(go.dataset.go,'read')}
+});
+$('#pClose').onclick=closePanel;
+$('#pEdit').onclick=()=>openKwId&&editKw(openKwId);
+$('#kSave').onclick=saveKw;$('#kCancel').onclick=()=>$('#kwModal').classList.remove('open');$('#kDel').onclick=delKw;
+$('#kName').onkeydown=e=>{if(e.key==='Enter')saveKw()};
+$('#tUndo').onclick=()=>{$('#toast').classList.remove('open');if(undo){const f=undo;undo=null;f()}};
+$('#openSide').onclick=()=>$('#side').classList.add('open');
+for(const m of document.querySelectorAll('.modal'))m.addEventListener('mousedown',e=>{if(e.target===m&&m.id!=='cfModal')m.classList.remove('open')});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const m=document.querySelector('.modal.open');if(m){if(m.id==='cfModal')$('#cfNo').click();else m.classList.remove('open')}else if(openKwId)closePanel();else $('#side').classList.remove('open')}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='e'){e.preventDefault();mode=mode==='edit'?'read':'edit';renderNote();if(mode==='edit')$('#ed').focus()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&document.activeElement!==$('#q')){e.preventDefault();$('#mkKw').click()}
+});
+let dragId=null;
+$('#tabs').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-id]');if(!li)return;dragId=li.dataset.id;li.classList.add('drag');e.dataTransfer.effectAllowed='move'});
+$('#tabs').addEventListener('dragover',e=>{if(dragId)e.preventDefault()});
+$('#tabs').addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li[data-id]');if(!dragId||!li||li.dataset.id===dragId)return;
+  S.order.splice(S.order.indexOf(dragId),1);S.order.splice(S.order.indexOf(li.dataset.id)+(e.offsetY>li.offsetHeight/2?1:0),0,dragId);saveMeta();renderTabs()});
+$('#tabs').addEventListener('dragend',()=>{dragId=null;renderTabs()});
+$('#backup').onclick=()=>{$('#bkTxt').value=JSON.stringify({version:1,exported:new Date().toLocaleString('zh-TW'),order:S.order,tabs:S.tabs,keywords:S.keywords},null,1);$('#bkErr').textContent='';$('#bkModal').classList.add('open')};
+$('#bkClose').onclick=()=>$('#bkModal').classList.remove('open');
+$('#bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#bkTxt').value);$('#bkErr').textContent='已複製到剪貼簿'}catch(e){$('#bkTxt').select();$('#bkErr').textContent='請手動選取後複製（已全選）'}};
+$('#bkImport').onclick=async()=>{
+  let d;try{d=JSON.parse($('#bkTxt').value);if(!Array.isArray(d.order)||typeof d.tabs!=='object'||!Array.isArray(d.keywords))throw 0}catch(e){$('#bkErr').textContent='內容格式不正確，請貼上完整的備份';return}
+  $('#bkModal').classList.remove('open');
+  if(!await confirmBox('匯入備份？','目前所有分頁與關鍵字會被備份內容取代。'))return;
+  for(const id of S.order)if(!d.tabs[id])backend.del('t_'+id);
+  S={order:d.order.filter(id=>d.tabs[id]),tabs:{},keywords:d.keywords,active:null};
+  for(const id of S.order){const t=d.tabs[id];S.tabs[id]={title:String(t.title||''),content:String(t.content||''),updated:t.updated||Date.now()};saveTab(id)}
+  if(!S.order.length){addTab()}else selectTab(S.order[0]);
+  saveMeta();renderAll();toast('已匯入備份');
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+window.addEventListener('pagehide',flushAll);
+
+/* ---------- start ---------- */
+function seed(){
+  const a=nid(),b=nid();
+  S.tabs[a]={title:'歡迎使用',updated:Date.now(),content:'這是你的個人筆記本（範例內容，可直接刪除）。\n\n左邊可以建立分頁，每個分頁都是一份獨立的筆記。按「編輯」後可以直接輸入，或把其他地方的文字複製貼上。\n\n黃色螢光筆標起來的就是關鍵字，點一下就會打開你為它設定的相關內容。例如：試著點點看「關鍵字」或「備份」。\n\n新增關鍵字：在編輯模式選取一段文字，按上方「設為關鍵字」（或 Ctrl+K）。之後這個詞出現在任何分頁都會自動被標起來。'};
+  S.tabs[b]={title:'讀書筆記',updated:Date.now(),content:'在這裡記錄讀到的重點。提到關鍵字的地方也會自動標記，例如這一頁也提到了備份。'};
+  S.order=[a,b];
+  S.keywords=[{id:nid(),name:'關鍵字',alias:'keyword',note:'關鍵字是你自己定義的詞。\n\n每個關鍵字可以設定：\n・相關內容（文字或網址）\n・連結到某個分頁\n・外部連結\n・別名（不同寫法都會被標記）',tab:'',url:''},
+    {id:nid(),name:'備份',alias:'',note:'左下角的「備份」可以把全部筆記複製成一段文字保存；需要時再貼回來匯入。',tab:b,url:''}];
+  S.active=a;saveMeta();saveTab(a);saveTab(b);
+}
+async function init(){
+  try{if(window.claude&&claude.use){const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=user&&await user.id();if(db&&uid)backend=dbBackend(db.collection('data/users/'+uid))}}catch(e){}
+  let data=null;
+  if(backend){try{data=await backend.load()}catch(e){backend=null}}
+  if(!backend){backend=local;try{data=await local.load()}catch(e){}}
+  $('#store').textContent=backend.name==='db'?'已同步到你的帳號（僅你可見）':'只存在這個瀏覽器';
+  if(data){S.order=data.meta.order.filter(id=>data.tabs[id]);S.tabs=data.tabs;S.keywords=data.meta.keywords||[];S.active=S.tabs[data.meta.active]?data.meta.active:S.order[0]}
+  if(!S.order.length)seed();
+  mode=(S.tabs[S.active].content||'').trim()?'read':'edit';
+  renderAll();setStatus('');
+}
+rebuild();init();
+}
+</script>
+</body>
+</html>
